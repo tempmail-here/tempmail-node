@@ -1,0 +1,37 @@
+{
+  "name": "@tempmail-here/sdk",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "npm run build && node --test test.mjs",
+    "build": "tsc",
+    "prepare": "npm run build"
+  },
+  "keywords": [],
+  "author": "TempMail.here",
+  "license": "MIT",
+  "description": "TempMail.here API client for Node.js",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "repository": "github:tempmail-here/tempmail-node",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
