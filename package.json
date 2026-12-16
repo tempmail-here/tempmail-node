@@ -18,7 +18,7 @@
   "license": "MIT",
   "description": "TempMail.here API client for Node.js",
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3"
   },
