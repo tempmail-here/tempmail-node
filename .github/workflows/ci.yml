@@ -22,6 +22,41 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.version }}
-      - run: npm ci && npm test && npm pack --dry-run
+      - run: npm ci && npm test && npm pack
       - if: github.event_name == 'schedule'
         run: curl -fsSL https://raw.githubusercontent.com/tempmail-here/tempmail-api/main/fixtures.json -o upstream.json && diff -u fixtures.json upstream.json
+
+      - name: Verify release tag and package checksums
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.version == 24
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME"
+          grep -F "## $version" CHANGELOG.md
+          mkdir candidate
+          cp *.tgz candidate/
+          cd candidate
+          sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.version == 24
+        with:
+          name: candidate
+          path: candidate/
+          if-no-files-found: error
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: candidate
+      - name: Draft GitHub release for human review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd candidate
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes -- ./*

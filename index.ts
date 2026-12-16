@@ -1,10 +1,34 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 
+const apiCode = z.enum([
+  "invalid_request",
+  "invalid_cursor",
+  "invalid_domain",
+  "invalid_username",
+  "invalid_key",
+  "premium_required",
+  "insufficient_scope",
+  "not_found",
+  "inbox_not_found",
+  "message_not_found",
+  "attachment_not_found",
+  "download_unavailable",
+  "method_not_allowed",
+  "address_unavailable",
+  "mailbox_limit",
+  "rate_limited",
+  "quota_exhausted",
+  "premium_custom_limit",
+  "service_unavailable",
+  "domains_unavailable",
+  "storage_unavailable",
+]);
 const id = z
   .string()
-  .regex(/^[1-9][0-9]{0,19}$/)
-  .refine((x) => BigInt(x) <= 18446744073709551615n);
+  .refine(
+    (x) => /^[1-9][0-9]{0,19}$/.test(x) && BigInt(x) <= 18446744073709551615n,
+  );
 const n = z.number().int().nonnegative();
 const receipt = z.object({ requestId: z.uuid() });
 const inbox = z.object({
@@ -126,7 +150,7 @@ export class Client {
       if (!r.ok) {
         const retry = r.headers.get("retry-after");
         const error = z
-          .object({ error: z.string().regex(/^[a-z_]{1,64}$/) })
+          .object({ error: apiCode })
           .safeParse(await r.json().catch(() => null));
         throw new ApiError(
           error.data?.error ?? "http_error",

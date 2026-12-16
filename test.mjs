@@ -133,3 +133,16 @@ test("examples", async (t) => {
     cases.downloadRaw.response,
   );
 });
+test("malformed IDs and unexpected server errors are redacted", async (t) => {
+  assert.throws(() => client.getInbox("private_body"), {
+    name: "TypeError",
+    message: "Invalid ID",
+  });
+  t.mock.method(globalThis, "fetch", () =>
+    json({ error: "private_body" }, { status: 500 }),
+  );
+  await assert.rejects(client.usage(), {
+    code: "http_error",
+    message: "http_error",
+  });
+});
