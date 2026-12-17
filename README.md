@@ -2,19 +2,14 @@
 
 Use the official [TempMail.here](https://tempmail.here/) client to receive temporary email, check application notifications and retrieve original messages in authorized tests.
 
-## Install from source
+## Install
 
 Node.js 22+ with native fetch. ESM with bundled TypeScript declarations (TypeScript 5.9+, NodeNext). Use dynamic import() from CommonJS. Pass an AbortSignal in the options object to cancel. The runtime owns the connection pool.
 
-Clone this repository and run the following in its root. No registry release is required.
+Install the [npm package](https://www.npmjs.com/package/@tempmail-here/sdk) in your project.
 
 ```sh
-git clone https://github.com/tempmail-here/tempmail-node.git
-cd tempmail-node
-npm ci
-npm pack
-# From your application directory, install the resulting archive
-npm install /path/to/tempmail-here-sdk-0.1.0.tgz
+npm install @tempmail-here/sdk@0.1.0
 ```
 
 ## Quick start
